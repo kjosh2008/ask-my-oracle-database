@@ -6,6 +6,8 @@
 ![Flask](https://img.shields.io/badge/Flask-3.0-green)
 ![Cloud Run](https://img.shields.io/badge/GCP-Cloud%20Run-blue)
 ![Groq](https://img.shields.io/badge/AI-Groq%20Llama%203.3-orange)
+![LangChain](https://img.shields.io/badge/LangChain-0.3-purple)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector%20DB-green)
 
 ---
 
@@ -50,6 +52,9 @@ Flask Web App (Cloud Run)
 - 🔧 **Query Optimizer** — AI-powered SQL optimization tool
 - 📚 **Schema Doc Generator** — Auto-generates database documentation
 - 🛠️ **Tool Use / Function Calling** — AI smart routing to right functions
+- 🔐 **Security Log Analyzer** — Detects anomalies in Oracle audit logs
+- 🧬 **RAG Pipeline** — Vector search over Oracle DBA documentation
+- 🦜 **LangChain Integration** — Multi-step chains and conversation memory
 
 ---
 
@@ -59,6 +64,9 @@ Flask Web App (Cloud Run)
 |-------|-----------|
 | Backend | Python, Flask |
 | AI Model | Groq API (Llama 3.3 70B) |
+| AI Framework | LangChain |
+| Vector Database | ChromaDB |
+| Embeddings | Sentence Transformers |
 | Database | Oracle 23ai |
 | Deployment | Google Cloud Run |
 | Containerization | Docker |
@@ -125,23 +133,33 @@ gcloud run deploy ask-my-database \
 
 ```
 ask-my-database/
-├── app.py                      # Main Flask web application
-├── ask_database.py             # CLI version (terminal)
-├── test_oracle.py              # Oracle connection test
 │
-├── prompt_engineering.py       # Phase 2 - Lesson 1: Prompt Engineering
-├── structured_outputs.py       # Phase 2 - Lesson 2: Structured JSON Outputs
-├── tool_use.py                 # Phase 2 - Lesson 3: Tool Use / Function Calling
+├── 🌐 Web Application
+│   ├── app.py                      # Main Flask web application
+│   └── Dockerfile                  # Container configuration
 │
-├── query_optimizer.py          # Phase 3 - Project 1: AI Query Optimizer
-├── schema_doc_generator.py     # Phase 3 - Project 2: Schema Doc Generator
+├── 🔬 Phase 2 — Prompt Engineering & API
+│   ├── prompt_engineering.py       # Lesson 1: Prompt Engineering
+│   ├── structured_outputs.py       # Lesson 2: Structured JSON Outputs
+│   └── tool_use.py                 # Lesson 3: Tool Use / Function Calling
 │
-├── DATABASE_DOCUMENTATION.md   # Auto-generated database documentation
-├── requirements.txt            # Python dependencies
-├── Dockerfile                  # Container configuration
-├── .env                        # Secrets (not committed)
-├── .gitignore                  # Git ignore rules
-└── README.md                   # This file
+├── 🏗️ Phase 3 — Projects
+│   ├── query_optimizer.py          # Project 1: AI Query Optimizer
+│   ├── schema_doc_generator.py     # Project 2: Schema Doc Generator
+│   └── log_analyzer.py            # Project 3: Log Analysis & Anomaly Detection
+│
+├── 🧠 Phase 4 — Advanced AI
+│   ├── rag_pipeline.py             # RAG Pipeline with ChromaDB
+│   └── langchain_intro.py          # LangChain Framework
+│
+├── 📚 Documentation
+│   ├── DATABASE_DOCUMENTATION.md   # Auto-generated database docs
+│   └── README.md                   # This file
+│
+└── ⚙️ Config
+    ├── requirements.txt            # Python dependencies
+    ├── .env                        # Secrets (not committed)
+    └── .gitignore                  # Git ignore rules
 ```
 
 ---
@@ -161,14 +179,47 @@ List employees earning more than $60,000
 
 ## 🧠 AI Engineering Concepts Covered
 
+### Phase 2 — Core AI Engineering
 | Concept | File | Description |
 |---------|------|-------------|
-| Prompt Engineering | `prompt_engineering.py` | Vague vs specific prompts, roles, formats |
+| Prompt Engineering | `prompt_engineering.py` | Vague vs specific, roles, output formats |
 | Structured Outputs | `structured_outputs.py` | Making AI return parseable JSON |
 | Tool Use | `tool_use.py` | AI smart routing to right functions |
-| Text-to-SQL | `app.py` | Natural language to Oracle SQL |
-| Query Optimization | `query_optimizer.py` | AI-powered SQL optimization |
-| Schema Documentation | `schema_doc_generator.py` | Auto-generate DB documentation |
+
+### Phase 3 — Real Projects
+| Project | File | Description |
+|---------|------|-------------|
+| Text-to-SQL | `app.py` | Natural language → Oracle SQL |
+| Query Optimizer | `query_optimizer.py` | AI detects and fixes SQL issues |
+| Schema Docs | `schema_doc_generator.py` | Auto-generate DB documentation |
+| Log Analyzer | `log_analyzer.py` | Detect security anomalies in audit logs |
+
+### Phase 4 — Advanced
+| Topic | File | Description |
+|-------|------|-------------|
+| RAG Pipeline | `rag_pipeline.py` | Vector search over DBA documents |
+| LangChain | `langchain_intro.py` | Chains, memory, prompt templates |
+
+---
+
+## 🗺️ Learning Roadmap
+
+- [x] **Phase 1** — Python basics (virtual env, packages, syntax)
+- [x] **Phase 2** — AI API & Prompt Engineering
+  - [x] Prompt Engineering fundamentals
+  - [x] Structured JSON outputs
+  - [x] Tool use / function calling
+- [x] **Phase 3** — Real Projects
+  - [x] Text-to-SQL web app (deployed!)
+  - [x] AI Query Optimizer
+  - [x] Schema Documentation Generator
+  - [x] Log Analysis & Anomaly Detection
+- [x] **Phase 4** — Advanced AI
+  - [x] RAG Pipelines & Vector Search
+  - [x] LangChain Framework
+  - [x] Job Preparation
+- [ ] **Next** — Fine-tuning open source models
+- [ ] **Next** — Building MCP servers
 
 ---
 
@@ -181,24 +232,35 @@ List employees earning more than $60,000
 
 ---
 
+## 💼 Skills Demonstrated
+
+```
+Languages:     Python 3.11
+AI/ML:         LLM APIs, Prompt Engineering, RAG, Vector Search,
+               Tool Use, LangChain, Sentence Transformers
+Databases:     Oracle 23ai, SQLite, ChromaDB (Vector DB)
+Cloud:         Google Cloud Run, GCP Compute Engine
+DevOps:        Docker, gcloud CLI, Git, GitHub
+Frameworks:    Flask, LangChain, LangChain-Groq
+APIs:          Groq API (Llama 3.3), Anthropic API
+Security:      Log Analysis, Anomaly Detection, Audit Trails
+```
+
+---
+
 ## 👨‍💻 Author
 
 **Kshitij Joshi**
 - Oracle & SQL DBA turned AI Engineer
-- Built this project to bridge enterprise databases with modern AI
-- Learning Journey: Oracle DBA → Python → AI Engineer in one session!
+- Built this entire project in 2 days from zero Python knowledge
+- Specializes in bridging enterprise databases with modern AI
 
----
-
-## 🗺️ Roadmap
-
-- [x] Phase 1 — Python basics
-- [x] Phase 2 — Claude/Groq API & Prompt Engineering
-- [x] Phase 3 — Projects (Text-to-SQL, Query Optimizer, Schema Docs)
-- [ ] Phase 3 — Log Analysis & Anomaly Detection
-- [ ] Phase 4 — pgvector & RAG pipelines
-- [ ] Phase 4 — LangChain / LlamaIndex
-- [ ] Phase 4 — Job preparation
+**Learning Journey:**
+```
+Day 1 AM:  Oracle DBA with zero Python
+Day 1 PM:  Built and deployed AI web app on Google Cloud Run
+Day 2:     RAG pipelines, LangChain, job-ready AI Engineer
+```
 
 ---
 
