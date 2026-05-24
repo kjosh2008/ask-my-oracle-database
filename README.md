@@ -17,6 +17,9 @@ Type a question in plain English → AI generates Oracle SQL → runs it → exp
 ```
 You:  Who has the highest salary?
 AI:   Jane Smith has the highest salary at $66,000.
+
+You:  When was she hired?
+AI:   Jane was hired on May 20, 2024.
 ```
 
 ---
@@ -44,6 +47,9 @@ Flask Web App (Cloud Run)
 - 🌐 **Web Chat Interface** — Beautiful dark-themed chat UI
 - ☁️ **Cloud Deployed** — Runs on Google Cloud Run
 - 🔒 **Secure Credentials** — Environment variables, no hardcoded secrets
+- 🔧 **Query Optimizer** — AI-powered SQL optimization tool
+- 📚 **Schema Doc Generator** — Auto-generates database documentation
+- 🛠️ **Tool Use / Function Calling** — AI smart routing to right functions
 
 ---
 
@@ -86,11 +92,6 @@ pip install -r requirements.txt
 ```
 
 **4. Create .env file**
-```bash
-cp .env.example .env
-```
-
-Edit `.env` with your credentials:
 ```
 DB_USER=your_oracle_username
 DB_PASSWORD=your_oracle_password
@@ -120,6 +121,31 @@ gcloud run deploy ask-my-database \
 
 ---
 
+## 📁 Project Structure
+
+```
+ask-my-database/
+├── app.py                      # Main Flask web application
+├── ask_database.py             # CLI version (terminal)
+├── test_oracle.py              # Oracle connection test
+│
+├── prompt_engineering.py       # Phase 2 - Lesson 1: Prompt Engineering
+├── structured_outputs.py       # Phase 2 - Lesson 2: Structured JSON Outputs
+├── tool_use.py                 # Phase 2 - Lesson 3: Tool Use / Function Calling
+│
+├── query_optimizer.py          # Phase 3 - Project 1: AI Query Optimizer
+├── schema_doc_generator.py     # Phase 3 - Project 2: Schema Doc Generator
+│
+├── DATABASE_DOCUMENTATION.md   # Auto-generated database documentation
+├── requirements.txt            # Python dependencies
+├── Dockerfile                  # Container configuration
+├── .env                        # Secrets (not committed)
+├── .gitignore                  # Git ignore rules
+└── README.md                   # This file
+```
+
+---
+
 ## 💡 Example Questions
 
 ```
@@ -133,19 +159,16 @@ List employees earning more than $60,000
 
 ---
 
-## 📁 Project Structure
+## 🧠 AI Engineering Concepts Covered
 
-```
-ask-my-database/
-├── app.py              # Main Flask application
-├── ask_database.py     # CLI version (terminal)
-├── test_oracle.py      # Oracle connection test
-├── requirements.txt    # Python dependencies
-├── Dockerfile          # Container configuration
-├── .env                # Secrets (not committed)
-├── .gitignore          # Git ignore rules
-└── README.md           # This file
-```
+| Concept | File | Description |
+|---------|------|-------------|
+| Prompt Engineering | `prompt_engineering.py` | Vague vs specific prompts, roles, formats |
+| Structured Outputs | `structured_outputs.py` | Making AI return parseable JSON |
+| Tool Use | `tool_use.py` | AI smart routing to right functions |
+| Text-to-SQL | `app.py` | Natural language to Oracle SQL |
+| Query Optimization | `query_optimizer.py` | AI-powered SQL optimization |
+| Schema Documentation | `schema_doc_generator.py` | Auto-generate DB documentation |
 
 ---
 
@@ -163,6 +186,19 @@ ask-my-database/
 **Kshitij Joshi**
 - Oracle & SQL DBA turned AI Engineer
 - Built this project to bridge enterprise databases with modern AI
+- Learning Journey: Oracle DBA → Python → AI Engineer in one session!
+
+---
+
+## 🗺️ Roadmap
+
+- [x] Phase 1 — Python basics
+- [x] Phase 2 — Claude/Groq API & Prompt Engineering
+- [x] Phase 3 — Projects (Text-to-SQL, Query Optimizer, Schema Docs)
+- [ ] Phase 3 — Log Analysis & Anomaly Detection
+- [ ] Phase 4 — pgvector & RAG pipelines
+- [ ] Phase 4 — LangChain / LlamaIndex
+- [ ] Phase 4 — Job preparation
 
 ---
 
