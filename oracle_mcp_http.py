@@ -1,7 +1,6 @@
-from flask import Flask, request, jsonify, Response
+from flask import Flask, request, jsonify
 import oracledb
 import os
-import json
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -25,10 +24,7 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "sql": {
-                    "type": "string",
-                    "description": "The Oracle SQL query to execute"
-                }
+                "sql": {"type": "string", "description": "The Oracle SQL query to execute"}
             },
             "required": ["sql"]
         }
@@ -36,18 +32,12 @@ TOOLS = [
     {
         "name": "get_schema",
         "description": "Get all tables and columns from the Oracle database",
-        "inputSchema": {
-            "type": "object",
-            "properties": {}
-        }
+        "inputSchema": {"type": "object", "properties": {}}
     },
     {
         "name": "get_employee_count",
         "description": "Get total number of employees",
-        "inputSchema": {
-            "type": "object",
-            "properties": {}
-        }
+        "inputSchema": {"type": "object", "properties": {}}
     },
     {
         "name": "get_highest_paid",
@@ -55,10 +45,7 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "limit": {
-                    "type": "integer",
-                    "description": "Number of employees to return"
-                }
+                "limit": {"type": "integer", "description": "Number of employees to return"}
             }
         }
     },
@@ -68,10 +55,7 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "limit": {
-                    "type": "integer",
-                    "description": "Number of records to return"
-                }
+                "limit": {"type": "integer", "description": "Number of records to return"}
             }
         }
     }
@@ -79,7 +63,7 @@ TOOLS = [
 
 
 # ── 3. Tool Implementations ────────────────────────────────────────────────
-def run_sql_query(sql):
+def run_sql_query(sql: str) -> str:
     try:
         conn = get_connection()
         cursor = conn.cursor()
@@ -97,7 +81,8 @@ def run_sql_query(sql):
     except Exception as e:
         return f"SQL Error: {str(e)}"
 
-def get_schema():
+
+def get_schema() -> str:
     try:
         conn = get_connection()
         cursor = conn.cursor()
@@ -124,7 +109,8 @@ def get_schema():
     except Exception as e:
         return f"Error: {str(e)}"
 
-def get_employee_count():
+
+def get_employee_count() -> str:
     try:
         conn = get_connection()
         cursor = conn.cursor()
@@ -136,17 +122,18 @@ def get_employee_count():
     except Exception as e:
         return f"Error: {str(e)}"
 
-def get_highest_paid(limit=3):
+
+def get_highest_paid(limit: int = 3) -> str:
     try:
         conn = get_connection()
         cursor = conn.cursor()
-        cursor.execute(f"""
+        cursor.execute("""
             SELECT FIRST_NAME, LAST_NAME, SALARY
             FROM EMPLOYEES
             WHERE SALARY IS NOT NULL
             ORDER BY SALARY DESC
-            FETCH FIRST {limit} ROWS ONLY
-        """)
+            FETCH FIRST :1 ROWS ONLY
+        """, [limit])
         rows = cursor.fetchall()
         cursor.close()
         conn.close()
@@ -157,16 +144,17 @@ def get_highest_paid(limit=3):
     except Exception as e:
         return f"Error: {str(e)}"
 
-def get_audit_logs(limit=5):
+
+def get_audit_logs(limit: int = 5) -> str:
     try:
         conn = get_connection()
         cursor = conn.cursor()
-        cursor.execute(f"""
+        cursor.execute("""
             SELECT EMPLOYEE_ID, ACTION, OLD_SALARY, NEW_SALARY, CHANGED_DATE
             FROM EMPLOYEE_AUDIT
             ORDER BY CHANGED_DATE DESC
-            FETCH FIRST {limit} ROWS ONLY
-        """)
+            FETCH FIRST :1 ROWS ONLY
+        """, [limit])
         rows = cursor.fetchall()
         cursor.close()
         conn.close()
@@ -178,14 +166,26 @@ def get_audit_logs(limit=5):
         return f"Error: {str(e)}"
 
 
-# ── 4. MCP HTTP Routes ─────────────────────────────────────────────────────
+# ── 4. Tool Dispatcher (replaces if/elif block) ────────────────────────────
+TOOL_DISPATCHER = {
+    "run_sql_query": run_sql_query,
+    "get_schema": get_schema,
+    "get_employee_count": get_employee_count,
+    "get_highest_paid": get_highest_paid,
+    "get_audit_logs": get_audit_logs,
+}
+
+
+# ── 5. MCP HTTP Routes ─────────────────────────────────────────────────────
 @app.route("/health", methods=["GET"])
 def health():
     return jsonify({"status": "healthy", "server": "Oracle MCP Server"})
 
+
 @app.route("/tools", methods=["GET"])
 def list_tools():
     return jsonify({"tools": TOOLS})
+
 
 @app.route("/tools/call", methods=["POST"])
 def call_tool():
@@ -193,29 +193,31 @@ def call_tool():
     name = data.get("name")
     arguments = data.get("arguments", {})
 
-    if name == "run_sql_query":
-        result = run_sql_query(arguments.get("sql", ""))
-    elif name == "get_schema":
-        result = get_schema()
-    elif name == "get_employee_count":
-        result = get_employee_count()
-    elif name == "get_highest_paid":
-        result = get_highest_paid(arguments.get("limit", 3))
-    elif name == "get_audit_logs":
-        result = get_audit_logs(arguments.get("limit", 5))
-    else:
-        result = f"Unknown tool: {name}"
+    if name not in TOOL_DISPATCHER:
+        return jsonify({"error": f"Unknown tool: {name}"}), 400
 
-    return jsonify({
-        "content": [{"type": "text", "text": result}]
-    })
+    try:
+        result = TOOL_DISPATCHER[name](**arguments)
+    except TypeError as e:
+        return jsonify({"error": f"Invalid arguments for {name}: {e}"}), 400
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    return jsonify({"content": [{"type": "text", "text": result}]})
+
 
 @app.route("/", methods=["GET"])
 def index():
     return jsonify({
         "name": "Oracle 23ai MCP Server",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "tools": len(TOOLS),
+        "improvements": [
+            "Tool dispatcher pattern (no more if/elif)",
+            "Type hints on all functions",
+            "Parameterized queries (SQL injection prevention)",
+            "Proper error handling with HTTP status codes"
+        ],
         "endpoints": {
             "health": "/health",
             "tools": "/tools",
@@ -224,8 +226,8 @@ def index():
     })
 
 
-# ── 5. Start Server ────────────────────────────────────────────────────────
+# ── 6. Start Server ────────────────────────────────────────────────────────
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8081))
-    print(f"🔌 Oracle MCP HTTP Server starting on port {port}...")
+    print(f"🔌 Oracle MCP HTTP Server v2.0 starting on port {port}...")
     app.run(host="0.0.0.0", port=port, debug=False)
