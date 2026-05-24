@@ -1,0 +1,7 @@
+flask
+oracledb
+pandas
+requests
+python-dotenv
+gunicorn
+groq
