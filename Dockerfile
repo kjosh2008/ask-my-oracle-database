@@ -5,8 +5,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY dashboard.py .
 
 EXPOSE 8080
 
-CMD exec gunicorn --bind :$PORT --workers 1 --threads 8 --timeout 120 app:app
+CMD exec gunicorn --bind :$PORT --workers 1 --threads 8 --timeout 120 dashboard:app
