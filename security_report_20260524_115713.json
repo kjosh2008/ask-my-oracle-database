@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-05-24T11:57:13.454864",
+  "analysis": {
+    "risk_level": "medium",
+    "total_events_analyzed": 3,
+    "anomalies_found": [
+      {
+        "type": "Unusually large salary increases",
+        "severity": "medium",
+        "description": "Employee with ID 3 had a salary increase of 7.4% which is within the acceptable range but Employee with ID 2 had a salary increase of 10% which is borderline",
+        "affected_employee": "2 and 3",
+        "recommendation": "Verify the salary increases with HR and ensure they are legitimate"
+      },
+      {
+        "type": "Suspicious pattern or timing",
+        "severity": "medium",
+        "description": "All three salary updates were made by the same user (APPUSER) at the same time (2026-05-20 20:38:11), which could indicate batch processing or a potential security issue",
+        "affected_employee": "2, 3 and possibly 4",
+        "recommendation": "Investigate the reason behind the simultaneous updates and verify that APPUSER has the necessary permissions"
+      },
+      {
+        "type": "Unauthorized or unknown employee",
+        "severity": "high",
+        "description": "There is an audit log for employee with ID 4, but this ID does not exist in the employee data",
+        "affected_employee": "4",
+        "recommendation": "Investigate the reason behind the update for employee with ID 4 and verify if this is a legitimate employee or a potential security breach"
+      }
+    ],
+    "normal_events": 0,
+    "suspicious_events": 3,
+    "summary": "The analysis of the audit logs revealed some suspicious patterns and potentially unauthorized changes. The simultaneous updates and the update for an unknown employee are the most concerning issues. It is essential to investigate these events and verify the legitimacy of the changes.",
+    "immediate_actions": [
+      "Verify the salary increases with HR",
+      "Investigate the reason behind the simultaneous updates",
+      "Investigate the update for employee with ID 4"
+    ]
+  },
+  "raw_logs": [
+    {
+      "audit_id": 1,
+      "employee_id": 2,
+      "action": "UPDATE",
+      "old_salary": 60000.0,
+      "new_salary": 66000.0,
+      "changed_by": "APPUSER",
+      "changed_date": "2026-05-20 20:38:11"
+    },
+    {
+      "audit_id": 3,
+      "employee_id": 4,
+      "action": "UPDATE",
+      "old_salary": 50000.0,
+      "new_salary": 52500.0,
+      "changed_by": "APPUSER",
+      "changed_date": "2026-05-20 20:38:11"
+    },
+    {
+      "audit_id": 2,
+      "employee_id": 3,
+      "action": "UPDATE",
+      "old_salary": 55000.0,
+      "new_salary": 59125.0,
+      "changed_by": "APPUSER",
+      "changed_date": "2026-05-20 20:38:11"
+    }
+  ]
+}
