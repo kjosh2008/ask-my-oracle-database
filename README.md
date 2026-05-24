@@ -16,17 +16,18 @@
 
 ## 🎯 What It Does
 
-Type a question in plain English → AI generates Oracle SQL → runs it → explains the result in plain English.
+Type a question in plain English → AI generates Oracle SQL → runs it → explains the result.
 
 ```
-You:  Who has the highest salary?
-AI:   Jane Smith has the highest salary at $66,000.
+You:  Which department has the highest budget?
+AI:   The Sales department has the highest budget at $300,000.
 
-You:  When was she hired?
-AI:   Jane was hired on May 20, 2024.  ← AI remembers context!
+You:  Who are the top performers in that department?
+AI:   George Miller has a rating of 4.7, the highest in Sales.  ← AI remembers context!
 ```
 
 **Live Demo:** https://ask-my-database-866872323487.northamerica-northeast1.run.app
+**MCP Server:** https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app
 
 ---
 
@@ -40,8 +41,27 @@ Flask Web App (Google Cloud Run)
       │
       ├──► Groq API (Llama 3.3 70B) ──► Generate SQL + Explain Results
       │
-      └──► Oracle 23ai (GCP VM) ──► Execute SQL Query
+      └──► Oracle 23ai (GCP VM - Static IP) ──► Execute SQL Query
+
+Claude AI ──► MCP Server (Cloud Run) ──► Oracle 23ai
 ```
+
+---
+
+## 🗄️ Enterprise Database Schema
+
+8 tables with 60+ records of realistic enterprise data:
+
+| Table | Records | Description |
+|-------|---------|-------------|
+| EMPLOYEES | 12 | Full employee profiles with job titles |
+| DEPARTMENTS | 6 | IT, HR, Finance, Marketing, Sales, AI Research |
+| JOBS | 12 | Job titles with salary bands |
+| PROJECTS | 5 | Active enterprise projects |
+| PERFORMANCE_REVIEWS | 10 | Employee ratings and feedback |
+| SALARY_HISTORY | 9 | Historical salary changes |
+| EMPLOYEE_AUDIT | - | Audit trail for changes |
+| EMPLOYEE_PROJECTS | - | Employee project assignments |
 
 ---
 
@@ -54,7 +74,7 @@ Flask Web App (Google Cloud Run)
 | 🔮 Auto Schema Detection | Reads Oracle schema automatically |
 | 🌐 Web Chat Interface | Beautiful dark-themed chat UI |
 | ☁️ Cloud Deployed | Running on Google Cloud Run |
-| 🔒 Secure Credentials | Environment variables only |
+| 🔒 Static IP | Oracle VM has permanent IP (never changes) |
 | 🔧 Query Optimizer | AI detects and fixes SQL issues |
 | 📚 Schema Doc Generator | Auto-generates DB documentation |
 | 🛠️ Tool Use | AI smart routing to right functions |
@@ -62,7 +82,7 @@ Flask Web App (Google Cloud Run)
 | 🧬 RAG Pipeline | Vector search over DBA documentation |
 | 🦜 LangChain Integration | Chains, memory, prompt templates |
 | 🤖 Fine-tuning | LoRA fine-tuning on Oracle DBA data |
-| 🔌 MCP Server | Claude connects directly to Oracle |
+| 🔌 MCP Server | Claude connects directly to Oracle (deployed!) |
 
 ---
 
@@ -77,8 +97,8 @@ Flask Web App (Google Cloud Run)
 | Embeddings | Sentence Transformers |
 | Fine-tuning | HuggingFace, LoRA, PEFT, TRL |
 | MCP Protocol | Anthropic MCP SDK |
-| Database | Oracle 23ai |
-| Deployment | Google Cloud Run |
+| Database | Oracle 23ai (Static IP on GCP) |
+| Deployment | Google Cloud Run (2 services) |
 | Containerization | Docker |
 | CI/CD | GitHub Actions |
 
@@ -119,6 +139,12 @@ GROQ_API_KEY=your_groq_api_key
 HF_TOKEN=your_huggingface_token
 ```
 
+### Setup Database
+```bash
+# Creates all 8 tables with sample data
+python3 setup_database.py
+```
+
 ### Run locally
 ```bash
 python3 app.py
@@ -131,12 +157,21 @@ Open **http://localhost:8080** in your browser.
 ## ☁️ Deploy to Google Cloud Run
 
 ```bash
+# Deploy main app
 gcloud run deploy ask-my-database \
   --source . \
   --region northamerica-northeast1 \
   --platform managed \
   --allow-unauthenticated \
   --set-env-vars DB_USER=xxx,DB_PASSWORD=xxx,DB_DSN=xxx,GROQ_API_KEY=xxx
+
+# Deploy MCP server
+gcloud run deploy oracle-mcp-server \
+  --source . \
+  --region northamerica-northeast1 \
+  --platform managed \
+  --allow-unauthenticated \
+  --set-env-vars DB_USER=xxx,DB_PASSWORD=xxx,DB_DSN=xxx
 ```
 
 ---
@@ -150,22 +185,29 @@ ask-my-database/
 │   ├── app.py                      # Main Flask web app
 │   └── Dockerfile                  # Container config
 │
-├── 🔬 Phase 2 — AI Engineering Fundamentals
-│   ├── prompt_engineering.py       # Lesson 1: Prompt Engineering
-│   ├── structured_outputs.py       # Lesson 2: Structured JSON Outputs
-│   └── tool_use.py                 # Lesson 3: Tool Use / Function Calling
+├── 🗄️ Database
+│   └── setup_database.py           # Creates all 8 tables + sample data
+│
+├── 🔌 MCP Server
+│   ├── oracle_mcp_server.py        # Local stdio MCP server
+│   ├── oracle_mcp_http.py          # Cloud-deployed HTTP MCP server
+│   ├── Dockerfile.mcp              # MCP server container
+│   └── test_mcp_client.py          # MCP client tests
+│
+├── 🔬 Phase 2 — AI Engineering
+│   ├── prompt_engineering.py       # Prompt Engineering lessons
+│   ├── structured_outputs.py       # Structured JSON Outputs
+│   └── tool_use.py                 # Tool Use / Function Calling
 │
 ├── 🏗️ Phase 3 — Real Projects
-│   ├── query_optimizer.py          # AI-powered SQL optimizer
+│   ├── query_optimizer.py          # AI SQL optimizer
 │   ├── schema_doc_generator.py     # Auto schema documentation
 │   └── log_analyzer.py             # Security anomaly detection
 │
 ├── 🧠 Phase 4 — Advanced AI
-│   ├── rag_pipeline.py             # RAG with ChromaDB vector search
-│   ├── langchain_intro.py          # LangChain chains and memory
-│   ├── finetune_oracle.py          # LoRA fine-tuning on Oracle data
-│   ├── oracle_mcp_server.py        # MCP server for Oracle
-│   └── test_mcp_client.py          # MCP client tests
+│   ├── rag_pipeline.py             # RAG with ChromaDB
+│   ├── langchain_intro.py          # LangChain framework
+│   └── finetune_oracle.py          # LoRA fine-tuning
 │
 ├── 🔧 Utilities
 │   ├── ask_database.py             # CLI version
@@ -176,11 +218,10 @@ ask-my-database/
 │   └── README.md                   # This file
 │
 └── ⚙️ Config
-    ├── requirements.txt            # Python dependencies
-    ├── .env                        # Secrets (never committed)
-    ├── .gitignore                  # Git ignore rules
-    └── .github/workflows/          # CI/CD pipeline
-        └── python-app.yml
+    ├── requirements.txt
+    ├── .env
+    ├── .gitignore
+    └── .github/workflows/python-app.yml
 ```
 
 ---
@@ -188,101 +229,91 @@ ask-my-database/
 ## 💡 Example Questions
 
 ```
-Who has the highest salary?
-Show me all employees hired this year
-What is the average salary?
-Show me all salary changes from the audit table
-Who was hired most recently?
-List employees earning more than $60,000
+# Department & Budget
+Which department has the highest budget?
+Show me all departments and their budgets
+What is the total salary bill for each department?
+
+# Employees
+Show me all AI engineers and their salaries
+Which employees earn more than the average salary?
+Who works in Edmonton?
+Who has been with the company the longest?
+
+# Performance
+Who has the highest performance rating?
+Show me top 3 performers with their names
+Which employees did not meet their goals?
+
+# Salary
+Which employees got a salary increase this year?
+What is the average salary by department?
+Show me salary history for all employees
+
+# Projects
+What projects is the IT department working on?
+Show me all active projects and their budgets
+Which projects are over budget?
 ```
+
+---
+
+## 🔌 MCP Server API
+
+**Base URL:** https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app
+
+```bash
+# Health check
+curl https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app/health
+
+# List tools
+curl https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app/tools
+
+# Call a tool
+curl -X POST https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app/tools/call \
+  -H "Content-Type: application/json" \
+  -d '{"name": "get_employee_count", "arguments": {}}'
+```
+
+Available tools: `run_sql_query` | `get_schema` | `get_employee_count` | `get_highest_paid` | `get_audit_logs`
 
 ---
 
 ## 🧠 AI Concepts Covered
 
-### Phase 2 — Core AI Engineering
-| Concept | File | Description |
-|---------|------|-------------|
-| Prompt Engineering | `prompt_engineering.py` | Roles, formats, specificity |
-| Structured Outputs | `structured_outputs.py` | Reliable JSON from AI |
-| Tool Use | `tool_use.py` | AI smart function routing |
-
-### Phase 3 — Real Projects
-| Project | File | Description |
-|---------|------|-------------|
-| Text-to-SQL | `app.py` | Natural language → Oracle SQL |
-| Query Optimizer | `query_optimizer.py` | AI SQL analysis and fixes |
-| Schema Docs | `schema_doc_generator.py` | Auto-generate documentation |
-| Log Analyzer | `log_analyzer.py` | Detect security anomalies |
-
-### Phase 4 — Advanced AI
-| Topic | File | Description |
-|-------|------|-------------|
-| RAG Pipeline | `rag_pipeline.py` | Vector search over documents |
-| LangChain | `langchain_intro.py` | Chains, memory, templates |
-| Fine-tuning | `finetune_oracle.py` | LoRA training on Oracle data |
-| MCP Server | `oracle_mcp_server.py` | Claude ↔ Oracle direct connection |
-
----
-
-## 🔌 MCP Server
-
-Connect Claude directly to your Oracle database:
-
-```bash
-# Start MCP server
-python3 oracle_mcp_server.py
-
-# Test all tools
-python3 test_mcp_client.py
-```
-
-Available MCP tools:
-- `run_sql_query` — Execute any SQL
-- `get_schema` — Read database schema
-- `get_employee_count` — Count employees
-- `get_audit_logs` — View salary changes
-- `get_highest_paid` — Top earners
-
----
-
-## 🤖 Fine-tuning
-
-Train your own Oracle DBA AI model:
-
-```bash
-# Install fine-tuning packages
-pip install transformers datasets peft accelerate trl huggingface_hub
-
-# Run fine-tuning
-python3 finetune_oracle.py
-```
-
-Uses LoRA — only trains 0.24% of parameters for efficiency!
+| Phase | Concept | File |
+|-------|---------|------|
+| 2 | Prompt Engineering | `prompt_engineering.py` |
+| 2 | Structured Outputs | `structured_outputs.py` |
+| 2 | Tool Use | `tool_use.py` |
+| 3 | Text-to-SQL | `app.py` |
+| 3 | Query Optimizer | `query_optimizer.py` |
+| 3 | Schema Docs | `schema_doc_generator.py` |
+| 3 | Log Analyzer | `log_analyzer.py` |
+| 4 | RAG Pipeline | `rag_pipeline.py` |
+| 4 | LangChain | `langchain_intro.py` |
+| 4 | Fine-tuning | `finetune_oracle.py` |
+| 4 | MCP Server | `oracle_mcp_server.py` |
 
 ---
 
 ## 🗺️ Learning Roadmap
 
-- [x] **Phase 1** — Python basics
-- [x] **Phase 2** — AI API & Prompt Engineering
-  - [x] Prompt Engineering
-  - [x] Structured JSON outputs
-  - [x] Tool use / function calling
-- [x] **Phase 3** — Real Projects
-  - [x] Text-to-SQL web app (deployed!)
-  - [x] AI Query Optimizer
-  - [x] Schema Documentation Generator
-  - [x] Log Analysis & Anomaly Detection
-- [x] **Phase 4** — Advanced AI
-  - [x] RAG Pipelines & Vector Search
-  - [x] LangChain Framework
+- [x] Phase 1 — Python basics
+- [x] Phase 2 — AI API & Prompt Engineering
+- [x] Phase 3 — Real Projects (4 tools)
+- [x] Phase 4 — Advanced AI
+  - [x] RAG Pipelines
+  - [x] LangChain
   - [x] Fine-tuning with LoRA
-  - [x] MCP Server
-  - [x] Job Preparation
-- [ ] Next — Deploy MCP server to cloud
-- [ ] Next — Add more Oracle tables and data
-- [ ] Next — Build Claude Code integration
+  - [x] MCP Server (local + cloud deployed!)
+- [x] Enterprise Database (8 tables, 60+ records)
+- [x] Static IP for Oracle VM
+- [x] GitHub Actions CI/CD
+- [x] Professional Wiki (11 pages)
+- [ ] Next — Claude Code integration
+- [ ] Next — Add database triggers
+- [ ] Next — Build admin dashboard
 
 ---
 
@@ -294,7 +325,9 @@ AI/ML:         LLM APIs, Prompt Engineering, RAG, Vector Search,
                Tool Use, LangChain, Sentence Transformers,
                Fine-tuning (LoRA/PEFT), MCP Protocol
 Databases:     Oracle 23ai, SQLite, ChromaDB (Vector DB)
-Cloud:         Google Cloud Run, GCP Compute Engine
+               Schema design, relationships, constraints
+Cloud:         Google Cloud Run (2 services), GCP Compute Engine
+               Static IP reservation, firewall management
 DevOps:        Docker, gcloud CLI, Git, GitHub Actions (CI/CD)
 Frameworks:    Flask, LangChain, LangChain-Groq, HuggingFace
 APIs:          Groq API (Llama 3.3), Anthropic MCP
@@ -305,10 +338,10 @@ Security:      Log Analysis, Anomaly Detection, Audit Trails
 
 ## 🔒 Security
 
-- All secrets stored in `.env` — never committed
+- All secrets in `.env` — never committed
 - `.gitignore` excludes sensitive files
-- Credentials passed via environment variables
 - GCP firewall rules restrict database access
+- Static IP assigned to Oracle VM
 - API keys rotated every 90 days
 
 ---
@@ -318,12 +351,13 @@ Security:      Log Analysis, Anomaly Detection, Audit Trails
 **Kshitij Joshi**
 - Oracle & SQL DBA → AI Engineer
 - Built this entire project in 2 days from zero Python
-- Specializes in bridging enterprise databases with modern AI
+- Specializes in bridging enterprise Oracle databases with modern AI
 
 ```
 Day 1 AM:  Oracle DBA, zero Python knowledge
 Day 1 PM:  AI web app deployed on Google Cloud Run
-Day 2:     RAG, LangChain, Fine-tuning, MCP Server
+Day 2 AM:  RAG, LangChain, Fine-tuning, MCP Server
+Day 2 PM:  Enterprise DB (8 tables), MCP deployed to cloud
 ```
 
 ---
