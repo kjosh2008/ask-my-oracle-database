@@ -1,5 +1,7 @@
-.env
+oracle-dba-model/
+venv311/
 venv/
+*.json
 __pycache__/
 *.pyc
-company.db
+.env
