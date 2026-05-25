@@ -1,0 +1,28 @@
+# Security Policy
+
+## Supported Versions
+
+| Version | Supported |
+|---------|-----------|
+| Latest  | ✅ Yes |
+
+## Reporting a Vulnerability
+
+If you discover a security vulnerability, please do NOT open a public issue.
+
+Email: [your email] with:
+- Description of the vulnerability
+- Steps to reproduce
+- Potential impact
+
+We will respond within 48 hours.
+
+## Security Practices
+
+- All secrets stored in `.env` — never committed to git
+- `.gitignore` excludes all sensitive files
+- Parameterized queries prevent SQL injection
+- GCP firewall rules restrict database access
+- Oracle triggers enforce data integrity rules
+- API keys rotated every 90 days
+- Static IP assigned to Oracle VM
