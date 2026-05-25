@@ -100,6 +100,8 @@ def ask_dual_db(question):
 Tables: {', '.join(oracle_tables)}
 IMPORTANT: Oracle uses UPPERCASE column and table names.
 Columns: EMPLOYEE_ID, FIRST_NAME, LAST_NAME, EMAIL, SALARY, DEPT_ID, JOB_ID, STATUS, RATING, BUDGET
+JOB_ID values: IT_PROG, IT_MGR, DBA, AI_ENG, HR_REP, HR_MGR, FIN_ANA, FIN_MGR, MKT_REP, MKT_MGR, SA_REP, SA_MGR
+STATUS values: ACTIVE
 Oracle syntax rules:
   - Pagination: FETCH FIRST n ROWS ONLY
   - Null check: NVL(column, 0)
@@ -107,11 +109,15 @@ Oracle syntax rules:
   - String functions: UPPER(), SUBSTR()
 Example Oracle SQL:
   SELECT FIRST_NAME, LAST_NAME, SALARY FROM EMPLOYEES ORDER BY SALARY DESC FETCH FIRST 5 ROWS ONLY
+  SELECT E.FIRST_NAME, E.LAST_NAME, PR.RATING FROM EMPLOYEES E JOIN PERFORMANCE_REVIEWS PR ON E.EMPLOYEE_ID = PR.EMPLOYEE_ID ORDER BY PR.RATING DESC FETCH FIRST 5 ROWS ONLY
+  SELECT E.FIRST_NAME, E.LAST_NAME, D.DEPT_NAME FROM EMPLOYEES E JOIN DEPARTMENTS D ON E.DEPT_ID = D.DEPT_ID
 
 2. POSTGRESQL 18 DATABASE:
 Tables: {', '.join(pg_tables)}
 IMPORTANT: PostgreSQL uses lowercase column and table names.
 Columns: employee_id, first_name, last_name, email, salary, dept_id, job_id, status, rating, budget
+job_id values: IT_PROG, IT_MGR, DBA, AI_ENG, HR_REP, HR_MGR, FIN_ANA, FIN_MGR, MKT_REP, MKT_MGR, SA_REP, SA_MGR
+status values: ACTIVE
 PostgreSQL syntax rules:
   - Pagination: LIMIT n
   - Null check: COALESCE(column, 0)
@@ -119,6 +125,8 @@ PostgreSQL syntax rules:
   - String functions: UPPER(), SUBSTRING()
 Example PostgreSQL SQL:
   SELECT first_name, last_name, salary FROM employees ORDER BY salary DESC LIMIT 5
+  SELECT e.first_name, e.last_name, pr.rating FROM employees e JOIN performance_reviews pr ON e.employee_id = pr.employee_id ORDER BY pr.rating DESC LIMIT 5
+  SELECT e.first_name, e.last_name, d.dept_name FROM employees e JOIN departments d ON e.dept_id = d.dept_id
 
 RULES:
 - Always use correct case for the chosen database
