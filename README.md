@@ -1,8 +1,9 @@
 # 🔮 Ask My Database
-> An AI-powered natural language interface for Oracle 23ai. Ask questions in plain English, get instant answers — no SQL knowledge required.
+> An AI-powered natural language interface for Oracle 23ai AND PostgreSQL 18. Ask questions in plain English, get instant answers — no SQL knowledge required.
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![Oracle](https://img.shields.io/badge/Oracle-23ai-red)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue)
 ![Flask](https://img.shields.io/badge/Flask-3.0-green)
 ![Cloud Run](https://img.shields.io/badge/GCP-Cloud%20Run-blue)
 ![Groq](https://img.shields.io/badge/AI-Groq%20Llama%203.3-orange)
@@ -16,20 +17,25 @@
 
 ## 🎯 What It Does
 
-Type a question in plain English → AI generates Oracle SQL → runs it → explains the result.
+Type a question in plain English → AI picks the right database → generates SQL → runs it → explains the result.
 
 ```
-You:  Which department has the highest budget?
-AI:   The Sales department has the highest budget at $300,000.
+You:  Who has the highest salary?
+AI:   🔴 Oracle 23ai → George Miller — $135,000
 
-You:  Who are the top performers there?
-AI:   George Miller has the highest rating of 4.7 in Sales. ← remembers context!
+You:  Show me top performers with their names
+AI:   🔴 Oracle 23ai → Alice Williams 4.9 ⭐, Helen Troy 4.9 ⭐, Jane Smith 4.8 ⭐
+
+You:  SELECT first_name, salary FROM employees LIMIT 3
+AI:   🐘 PostgreSQL 18 → George Miller $135,000, Edward Norton $125,000...
 ```
 
 **Live Services:**
-- 💬 **AI Chat:** https://ask-my-database-866872323487.northamerica-northeast1.run.app
-- 📊 **Dashboard:** https://oracle-dashboard-866872323487.northamerica-northeast1.run.app
-- 🔌 **MCP Server:** https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app
+| Service | URL |
+|---------|-----|
+| 💬 AI Chat | https://ask-my-database-866872323487.northamerica-northeast1.run.app |
+| 📊 Dashboard | https://oracle-dashboard-866872323487.northamerica-northeast1.run.app |
+| 🔌 MCP Server v2.0 | https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app |
 
 ---
 
@@ -38,38 +44,63 @@ AI:   George Miller has the highest rating of 4.7 in Sales. ← remembers contex
 ```
 User (Browser)
       │
-      ├──► AI Chat App (Cloud Run) ──► Groq API (Llama 3.3) ──► Oracle 23ai
+      ├──► AI Chat App (Cloud Run) ──► Groq LLaMA 3.3 ──► Oracle 23ai
       │
       ├──► Admin Dashboard (Cloud Run) ──► Oracle 23ai (Static IP)
       │
-      └──► MCP Server v2.0 (Cloud Run) ──► Oracle 23ai
+      ├──► MCP Server v2.0 (Cloud Run) ──► Oracle 23ai
+      │
+      └──► Dual DB Assistant (local) ──► Oracle 23ai + PostgreSQL 18
 
 Claude AI ──► MCP Protocol ──► Oracle 23ai (direct connection)
 ```
 
 ---
 
-## 🗄️ Enterprise Database Schema
+## 🗄️ Dual Database Support
 
+### 🔴 Oracle 23ai (Primary)
 8 tables with 60+ records and 5 automated triggers:
 
 | Table | Records | Description |
 |-------|---------|-------------|
-| EMPLOYEES | 12 | Full profiles with job titles and salaries |
+| EMPLOYEES | 12 | Full profiles with job titles |
 | DEPARTMENTS | 6 | IT, HR, Finance, Marketing, Sales, AI Research |
-| JOBS | 12 | Job titles with min/max salary bands |
-| PROJECTS | 5 | Active enterprise projects with budgets |
-| PERFORMANCE_REVIEWS | 10 | Employee ratings and feedback |
-| SALARY_HISTORY | 9+ | Historical salary changes (auto-logged) |
-| EMPLOYEE_AUDIT | Auto | Audit trail (auto-populated by triggers) |
-| EMPLOYEE_PROJECTS | - | Employee project assignments |
+| JOBS | 12 | Job titles with salary bands |
+| PROJECTS | 5 | Active enterprise projects |
+| PERFORMANCE_REVIEWS | 10 | Employee ratings |
+| SALARY_HISTORY | 9+ | Auto-logged salary changes |
+| EMPLOYEE_AUDIT | Auto | Auto-populated by triggers |
+| EMPLOYEE_PROJECTS | - | Project assignments |
 
-### 🔧 Database Triggers
+### 🐘 PostgreSQL 18 (Secondary)
+6 tables mirroring Oracle schema:
+
+| Table | Records | Description |
+|-------|---------|-------------|
+| employees | 12 | Employee profiles |
+| departments | 6 | Department data |
+| jobs | 12 | Job titles |
+| projects | 5 | Enterprise projects |
+| performance_reviews | 10 | Employee ratings |
+| salary_history | 9 | Salary changes |
+
+### 🤖 AI Database Router
+The AI automatically picks the right database based on your question:
+```
+"Who has the highest salary?"     → 🔴 Oracle 23ai
+"pg: SELECT * FROM employees"     → 🐘 PostgreSQL 18
+"oracle: SELECT * FROM EMPLOYEES" → 🔴 Oracle 23ai (forced)
+```
+
+---
+
+## 🔧 Database Triggers (Oracle 23ai)
 
 | Trigger | Event | Action |
 |---------|-------|--------|
-| `trg_salary_audit` | After salary UPDATE | Auto-logs to EMPLOYEE_AUDIT |
-| `trg_salary_history` | After salary UPDATE | Auto-logs to SALARY_HISTORY |
+| `trg_salary_audit` | After SALARY UPDATE | Auto-logs to EMPLOYEE_AUDIT |
+| `trg_salary_history` | After SALARY UPDATE | Auto-logs to SALARY_HISTORY |
 | `trg_new_employee` | After INSERT | Auto-logs new hires |
 | `trg_prevent_salary_cut` | Before UPDATE | Blocks salary decreases |
 | `trg_employee_timestamp` | Before UPDATE | Auto-updates MODIFIED_BY |
@@ -81,15 +112,15 @@ Claude AI ──► MCP Protocol ──► Oracle 23ai (direct connection)
 | Feature | Description |
 |---------|-------------|
 | 💬 Natural Language to SQL | Ask questions in plain English |
+| 🤖 Dual DB AI Router | AI picks Oracle or PostgreSQL automatically |
 | 🧠 Conversation Memory | Remembers context across questions |
-| 🔮 Auto Schema Detection | Reads Oracle schema automatically |
+| 🔮 Auto Schema Detection | Reads schema from both databases |
 | 🌐 Web Chat Interface | Beautiful dark-themed chat UI |
 | 📊 Admin Dashboard | Charts, employee table, audit logs |
 | ☁️ 3 Cloud Services | Chat, Dashboard, MCP on Cloud Run |
-| 🔒 Static IP | Oracle VM permanent IP — never changes |
+| 🔒 Static IP | Oracle VM permanent IP |
 | 🔧 Query Optimizer | AI detects and fixes SQL issues |
 | 📚 Schema Doc Generator | Auto-generates DB documentation |
-| 🛠️ Tool Use | AI smart routing to right functions |
 | 🔐 Security Log Analyzer | Detects anomalies in audit logs |
 | 🧬 RAG Pipeline | Vector search over DBA documentation |
 | 🦜 LangChain | Chains, memory, prompt templates |
@@ -113,7 +144,8 @@ Claude AI ──► MCP Protocol ──► Oracle 23ai (direct connection)
 | Embeddings | Sentence Transformers |
 | Fine-tuning | HuggingFace, LoRA, PEFT, TRL |
 | MCP Protocol | Anthropic MCP SDK |
-| Database | Oracle 23ai (Static IP on GCP) |
+| Primary DB | Oracle 23ai (Static IP on GCP) |
+| Secondary DB | PostgreSQL 18 (GCP VM) |
 | Deployment | Google Cloud Run (3 services) |
 | Containerization | Docker |
 | CI/CD | GitHub Actions |
@@ -121,13 +153,6 @@ Claude AI ──► MCP Protocol ──► Oracle 23ai (direct connection)
 ---
 
 ## 🚀 Getting Started
-
-### Prerequisites
-- Python 3.11+
-- Oracle database (local or remote)
-- Groq API key — free at console.groq.com
-
-### Installation
 
 ```bash
 git clone https://github.com/kjosh2008/ask-my-database.git
@@ -144,65 +169,26 @@ DB_PASSWORD=your_oracle_password
 DB_DSN=localhost:1521/your_service_name
 GROQ_API_KEY=your_groq_api_key
 HF_TOKEN=your_huggingface_token
+PG_HOST=your_postgres_host
+PG_PORT=5432
+PG_DB=companydb
+PG_USER=appuser
+PG_PASSWORD=your_password
 ```
 
-### Setup Database
+### Setup Databases
 ```bash
-python3 setup_database.py    # Creates 8 tables + 60 records
-python3 create_triggers.py   # Creates 5 automated triggers
+python3 setup_database.py    # Oracle - 8 tables + 60 records
+python3 create_triggers.py   # Oracle - 5 automated triggers
+python3 setup_postgres.py    # PostgreSQL - 6 tables + 60 records
 ```
 
-### Run Services Locally
+### Run Services
 ```bash
-python3 app.py        # AI Chat on http://localhost:8080
-python3 dashboard.py  # Admin Dashboard on http://localhost:8082
-python3 oracle_mcp_http.py  # MCP Server on http://localhost:8081
+python3 app.py        # AI Chat → http://localhost:8080
+python3 dashboard.py  # Dashboard → http://localhost:8082
+python3 dual_db.py    # Dual DB CLI assistant
 ```
-
----
-
-## ☁️ Deploy to Google Cloud Run
-
-```bash
-# AI Chat App
-gcloud run deploy ask-my-database \
-  --source . --region northamerica-northeast1 \
-  --allow-unauthenticated \
-  --set-env-vars DB_USER=xxx,DB_PASSWORD=xxx,DB_DSN=xxx,GROQ_API_KEY=xxx
-
-# Admin Dashboard
-gcloud run deploy oracle-dashboard \
-  --source . --region northamerica-northeast1 \
-  --allow-unauthenticated \
-  --set-env-vars DB_USER=xxx,DB_PASSWORD=xxx,DB_DSN=xxx
-
-# MCP Server
-gcloud run deploy oracle-mcp-server \
-  --source . --region northamerica-northeast1 \
-  --allow-unauthenticated \
-  --set-env-vars DB_USER=xxx,DB_PASSWORD=xxx,DB_DSN=xxx
-```
-
----
-
-## 🔌 MCP Server API v2.0
-
-```bash
-# Health check
-curl https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app/health
-
-# List all tools
-curl https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app/tools
-
-# Run a query
-curl -X POST https://oracle-mcp-server-866872323487.northamerica-northeast1.run.app/tools/call \
-  -H "Content-Type: application/json" \
-  -d '{"name": "get_employee_count", "arguments": {}}'
-```
-
-**Available tools:** `run_sql_query` | `get_schema` | `get_employee_count` | `get_highest_paid` | `get_audit_logs`
-
-**v2.0 improvements:** Tool dispatcher pattern, type hints, parameterized queries, HTTP error codes
 
 ---
 
@@ -214,32 +200,34 @@ ask-my-database/
 ├── 🌐 Web Services
 │   ├── app.py                   # AI Chat web app
 │   ├── dashboard.py             # Admin dashboard
-│   ├── oracle_mcp_http.py       # MCP Server v2.0 (cloud)
+│   ├── oracle_mcp_http.py       # MCP Server v2.0
 │   └── Dockerfile               # Container config
 │
 ├── 🗄️ Database
-│   ├── setup_database.py        # Creates 8 tables + 60 records
-│   └── create_triggers.py       # Creates 5 Oracle triggers
+│   ├── setup_database.py        # Oracle - 8 tables + 60 records
+│   ├── create_triggers.py       # Oracle - 5 triggers
+│   ├── setup_postgres.py        # PostgreSQL - 6 tables + 60 records
+│   └── dual_db.py               # Dual DB AI assistant
 │
 ├── 🔌 MCP
-│   ├── oracle_mcp_server.py     # Local stdio MCP server
-│   └── test_mcp_client.py       # MCP client tests
+│   ├── oracle_mcp_server.py     # Local MCP server
+│   └── test_mcp_client.py       # MCP tests
 │
 ├── 🔬 Phase 2 — AI Engineering
-│   ├── prompt_engineering.py    # Prompt Engineering
-│   ├── structured_outputs.py    # Structured JSON Outputs
-│   └── tool_use.py              # Tool Use / Function Calling
+│   ├── prompt_engineering.py
+│   ├── structured_outputs.py
+│   └── tool_use.py
 │
 ├── 🏗️ Phase 3 — Projects
-│   ├── query_optimizer.py       # AI SQL optimizer
-│   ├── schema_doc_generator.py  # Auto documentation
-│   └── log_analyzer.py          # Security anomaly detection
+│   ├── query_optimizer.py
+│   ├── schema_doc_generator.py
+│   └── log_analyzer.py
 │
 ├── 🧠 Phase 4 — Advanced AI
-│   ├── rag_pipeline.py          # RAG with ChromaDB
-│   ├── langchain_intro.py       # LangChain framework
-│   ├── finetune_oracle.py       # LoRA fine-tuning
-│   └── code_assistant.py        # Ollama code reviewer
+│   ├── rag_pipeline.py
+│   ├── langchain_intro.py
+│   ├── finetune_oracle.py
+│   └── code_assistant.py
 │
 └── ⚙️ Config
     ├── requirements.txt
@@ -250,61 +238,26 @@ ask-my-database/
 
 ---
 
-## 💡 Example Questions
-
-```
-# HR & Employees
-Who has the highest salary?
-Show me all AI engineers and their salaries
-Which employees earn more than the average salary?
-Who works in Edmonton?
-
-# Departments & Budget
-Which department has the highest budget?
-What is the total salary bill for each department?
-Show me all departments and their employee count
-
-# Performance
-Who has the highest performance rating?
-Show me top 3 performers with their names
-Which employees did not meet their goals?
-
-# Projects
-What projects is the IT department working on?
-Show me all active projects and their budgets
-
-# Salary History
-Which employees got a salary increase this year?
-Show me all salary changes from the audit table
-```
-
----
-
 ## 🗺️ Learning Roadmap
 
 - [x] Phase 1 — Python basics
 - [x] Phase 2 — AI API & Prompt Engineering
-  - [x] Prompt Engineering
-  - [x] Structured JSON outputs
-  - [x] Tool use / function calling
-- [x] Phase 3 — Real Projects
-  - [x] Text-to-SQL web app (deployed!)
-  - [x] AI Query Optimizer
-  - [x] Schema Documentation Generator
-  - [x] Log Analysis & Anomaly Detection
+- [x] Phase 3 — Real Projects (4 tools)
 - [x] Phase 4 — Advanced AI
-  - [x] RAG Pipelines & Vector Search
-  - [x] LangChain Framework
+  - [x] RAG Pipelines
+  - [x] LangChain
   - [x] Fine-tuning with LoRA
   - [x] MCP Server v2.0 (deployed!)
-  - [x] Local Code Assistant (Ollama)
-- [x] Enterprise Database
-  - [x] 8 tables with 60+ records
-  - [x] 5 automated Oracle triggers
-  - [x] Static IP for Oracle VM
+- [x] Enterprise Oracle Database (8 tables, 5 triggers)
+- [x] PostgreSQL 18 on GCP VM
+- [x] Dual Database AI Router
 - [x] Admin Dashboard (deployed!)
+- [x] Static IP for Oracle VM
 - [x] GitHub Actions CI/CD
-- [x] Professional Wiki (11 pages)
+- [x] Professional Wiki (12 pages)
+- [ ] Next — FastAPI migration
+- [ ] Next — Kubernetes deployment
+- [ ] Next — OpenAI API integration
 
 ---
 
@@ -315,27 +268,17 @@ Languages:     Python 3.11
 AI/ML:         LLM APIs, Prompt Engineering, RAG, Vector Search,
                Tool Use, LangChain, Sentence Transformers,
                Fine-tuning (LoRA/PEFT), MCP Protocol
-Databases:     Oracle 23ai (triggers, constraints, relationships),
-               SQLite, ChromaDB (Vector DB)
+Databases:     Oracle 23ai (triggers, audit, relationships),
+               PostgreSQL 18, SQLite, ChromaDB (Vector DB)
+               Dual database AI routing
 Cloud:         Google Cloud Run (3 services), GCP Compute Engine,
                Static IP, Firewall management
 DevOps:        Docker, gcloud CLI, Git, GitHub Actions (CI/CD)
 Frameworks:    Flask, LangChain, LangChain-Groq, HuggingFace
 APIs:          Groq API (Llama 3.3), Anthropic MCP, Ollama
 Security:      DB Triggers, Audit Trails, Log Analysis,
-               Anomaly Detection, Parameterized Queries
+               Parameterized Queries, Anomaly Detection
 ```
-
----
-
-## 🔒 Security
-
-- All secrets in `.env` — never committed
-- GCP firewall rules restrict database access
-- Static IP assigned to Oracle VM
-- Parameterized queries prevent SQL injection
-- Oracle triggers enforce business rules
-- API keys rotated every 90 days
 
 ---
 
@@ -344,13 +287,13 @@ Security:      DB Triggers, Audit Trails, Log Analysis,
 **Kshitij Joshi**
 - Oracle & SQL DBA → AI Engineer
 - Built this entire project in 2 days from zero Python
-- Specializes in bridging enterprise Oracle databases with modern AI
 
 ```
 Day 1 AM:  Oracle DBA, zero Python knowledge
 Day 1 PM:  AI web app deployed on Google Cloud Run
 Day 2 AM:  RAG, LangChain, Fine-tuning, MCP Server
 Day 2 PM:  Dashboard, Triggers, 3 Cloud Run services
+Day 3:     PostgreSQL 18 on GCP + Dual DB AI Router
 ```
 
 ---
